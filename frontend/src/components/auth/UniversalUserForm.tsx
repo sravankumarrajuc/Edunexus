@@ -41,17 +41,17 @@ const createSchema = (type: FormType) => {
       password:
         type === "update"
           ? z
-              .string()
-              .optional()
-              .refine((val) => !val || val.length >= 6, {
-                message: "Password must be at least 6 characters",
-              })
+            .string()
+            .optional()
+            .refine((val) => !val || val.length >= 6, {
+              message: "Password must be at least 6 characters",
+            })
           : z.string().min(6, "Password must be at least 6 characters"),
       confirmPassword:
         type === "create"
           ? z.string().min(8, {
-              message: "Password must be at least 8 characters.",
-            })
+            message: "Password must be at least 8 characters.",
+          })
           : z.string().optional(),
     })
     .superRefine((data, ctx) => {
@@ -66,6 +66,14 @@ const createSchema = (type: FormType) => {
 };
 
 type FormValues = z.infer<ReturnType<typeof createSchema>>;
+
+// Role options for user creation
+const ROLE_OPTIONS: { label: string; value: string }[] = [
+  { label: "Student", value: "student" },
+  { label: "Teacher", value: "teacher" },
+  { label: "Parent", value: "parent" },
+  { label: "Admin", value: "admin" },
+];
 
 const UniversalUserForm = ({ type, initialData, onSuccess, role }: Props) => {
   const isUpdate = type === "update";
@@ -82,15 +90,22 @@ const UniversalUserForm = ({ type, initialData, onSuccess, role }: Props) => {
     defaultValues: {
       name: "",
       email: "",
-      role: role,
+      role: role || "student",
       password: "",
       classId: undefined,
       subjectIds: [],
     },
   });
 
-  // fetch classes
+  // fetch classes - only if logged in (not for initial signup)
   useEffect(() => {
+    // Skip fetching if not logged in (no token and in create mode)
+    const token = localStorage.getItem("token");
+    if (!token && type === "create") {
+      setLoading(false);
+      return;
+    }
+
     const fetchClasses = async () => {
       try {
         setLoading(true);
@@ -108,10 +123,17 @@ const UniversalUserForm = ({ type, initialData, onSuccess, role }: Props) => {
       }
     };
     fetchClasses();
-  }, []);
+  }, [type]);
 
-  // Fetch subjects
+  // Fetch subjects - only if logged in (not for initial signup)
   useEffect(() => {
+    // Skip fetching if not logged in (no token and in create mode)
+    const token = localStorage.getItem("token");
+    if (!token && type === "create") {
+      setLoadingOptions(false);
+      return;
+    }
+
     const fetchSubjects = async () => {
       try {
         setLoadingOptions(true);
@@ -130,7 +152,7 @@ const UniversalUserForm = ({ type, initialData, onSuccess, role }: Props) => {
       }
     };
     fetchSubjects();
-  }, []);
+  }, [type]);
 
   // Populate form for Update mode
   useEffect(() => {
@@ -165,7 +187,8 @@ const UniversalUserForm = ({ type, initialData, onSuccess, role }: Props) => {
           email: data.email,
           password: data.password,
         });
-        //   todo: set user context
+        // Store user data in localStorage for quick access
+        localStorage.setItem("user", JSON.stringify(user));
         console.log(user);
         toast.success("Logged in successfully");
         window.location.href = "/dashboard";
@@ -186,14 +209,14 @@ const UniversalUserForm = ({ type, initialData, onSuccess, role }: Props) => {
 
   const classOptions = Array.isArray(classes)
     ? classes.map((c) => ({
-        label: c.name,
-        value: c._id,
-      }))
+      label: c.name,
+      value: c._id,
+    }))
     : [];
   const subjectOptions = Array.isArray(subjects)
     ? subjects.map((s) => ({ label: s.name, value: s._id }))
     : [];
-  const roleOptions = role ? [{ label: role, value: role }] : [];
+  const roleOptions = role ? ROLE_OPTIONS : ROLE_OPTIONS;
 
   const pending = form.formState.isSubmitting;
   const showRoleSelector = !isLogin;
@@ -286,10 +309,10 @@ const UniversalUserForm = ({ type, initialData, onSuccess, role }: Props) => {
               {pending
                 ? "Processing..."
                 : type === "login"
-                ? "Sign In"
-                : type === "create"
-                ? "Create Account"
-                : "Save Changes"}
+                  ? "Sign In"
+                  : type === "create"
+                    ? "Create Account"
+                    : "Save Changes"}
             </Button>
           </div>
         </div>

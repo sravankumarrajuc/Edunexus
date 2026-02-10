@@ -26,6 +26,11 @@ import {
 import timeRouter from "./routes/timetable.ts";
 import examRouter from "./routes/exam.ts";
 import dashboardRouter from "./routes/dashboard.ts";
+import attendanceRouter from "./routes/attendance.ts";
+import gradeRouter from "./routes/grade.ts";
+import financeRouter from "./routes/finance.ts";
+import materialRouter from "./routes/material.ts";
+import notificationRouter from "./routes/notification.ts";
 
 // Load environment variables from .env file
 dotenv.config();
@@ -69,6 +74,11 @@ app.use("/api/subjects", subjectRouter);
 app.use("/api/timetables", timeRouter);
 app.use("/api/exams", examRouter);
 app.use("/api/dashboard", dashboardRouter);
+app.use("/api/attendance", attendanceRouter);
+app.use("/api/grades", gradeRouter);
+app.use("/api/finance", financeRouter);
+app.use("/api/materials", materialRouter);
+app.use("/api/notifications", notificationRouter);
 app.use(
   "/api/inngest",
   serve({

@@ -1,4 +1,5 @@
 import { type Request, type Response } from "express";
+import mongoose from "mongoose";
 import Class from "../models/class.ts";
 import { logActivity } from "../utils/activitieslog.ts";
 
@@ -82,23 +83,30 @@ export const updateClass = async (req: Request, res: Response) => {
     const classId = req.params.id;
     const { name, academicYear } = req.body;
 
+    // Check for duplicate class name in the same academic year (excluding current class)
     const existingClass = await Class.findOne({
-      _id: { $ne: classId },
+      _id: { $ne: new mongoose.Types.ObjectId(classId) },
+      name,
+      academicYear,
     });
     if (existingClass) {
-      const updatedClass = await Class.findByIdAndUpdate(classId, req.body, {
-        new: true,
-        runValidators: true,
+      return res.status(400).json({
+        message: "Class with this name already exists for the specified academic year.",
       });
-      if (!updatedClass) {
-        return res.status(404).json({ message: "Class not found" });
-      }
-      await logActivity({
-        userId: (req as any).user.id,
-        action: `Updated class: ${updatedClass.name}`,
-      });
-      return res.status(200).json(updatedClass);
     }
+
+    const updatedClass = await Class.findByIdAndUpdate(classId, req.body, {
+      new: true,
+      runValidators: true,
+    });
+    if (!updatedClass) {
+      return res.status(404).json({ message: "Class not found" });
+    }
+    await logActivity({
+      userId: (req as any).user.id,
+      action: `Updated class: ${updatedClass.name}`,
+    });
+    res.status(200).json(updatedClass);
   } catch (error) {
     res.status(500).json({ message: "Server Error", error });
   }

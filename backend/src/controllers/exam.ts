@@ -118,7 +118,6 @@ export const getExamById = async (req: Request, res: Response) => {
     // 2. Conditional Logic: Reveal answers for Teachers/Admins
     // The '+' syntax forces selection of fields marked as { select: false } in Schema
     if (user.role === "teacher" || user.role === "admin") {
-      // @ts-ignore
       query = query.select("+questions.correctAnswer");
     }
 

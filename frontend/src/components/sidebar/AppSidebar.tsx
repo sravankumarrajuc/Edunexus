@@ -69,7 +69,7 @@ export const sidebardata = {
         },
         {
           title: "Activities Log",
-          url: "/activies-log",
+          url: "/activities-log",
           roles: ["admin"], // Restricted to Admin
         },
       ],
@@ -93,12 +93,14 @@ export const sidebardata = {
         {
           title: "Timetable",
           url: "/timetable",
-          // Everyone needs to see the schedule
         },
         {
           title: "Attendance",
           url: "/attendance",
-          // Parents want to see if their kid was present
+        },
+        {
+          title: "Grades",
+          url: "/grades",
         },
       ],
     },
@@ -106,12 +108,29 @@ export const sidebardata = {
       title: "Learning (LMS)",
       url: "#",
       icon: GraduationCap,
-      roles: ["teacher", "student", "admin"], // Parents usually don't need deep LMS access
+      roles: ["teacher", "student", "admin"],
       items: [
         { title: "Assignments", url: "/lms/assignments" },
         { title: "Exams", url: "/lms/exams" },
         { title: "Study Materials", url: "/lms/materials" },
       ],
+    },
+    {
+      title: "Finance",
+      url: "#",
+      icon: Banknote,
+      roles: ["admin"],
+      items: [
+        { title: "Fee Collection", url: "/finance/fees" },
+        { title: "Expenses", url: "/finance/expenses" },
+        { title: "Salary", url: "/finance/salary" },
+      ],
+    },
+    {
+      title: "Notifications",
+      url: "/notifications",
+      icon: Settings2,
+      roles: ["admin", "teacher", "student", "parent"],
     },
     {
       title: "People",

@@ -4,8 +4,8 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "nodemon --exec bun run src/server.ts",
-    "start": "bun --watch src/server.ts"
+    "dev": "nodemon --exec npx tsx src/server.ts",
+    "start": "npx tsx src/server.ts"
   },
   "devDependencies": {
     "@types/bcryptjs": "^3.0.0",
@@ -18,7 +18,8 @@
     "@types/node": "^25.0.3",
     "inngest-cli": "^1.15.3",
     "nodemon": "^3.1.11",
-    "ts-node": "^10.9.2"
+    "ts-node": "^10.9.2",
+    "tsx": "^4.21.0"
   },
   "peerDependencies": {
     "typescript": "^5"

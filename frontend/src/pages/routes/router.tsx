@@ -1,6 +1,7 @@
-import { createBrowserRouter } from "react-router"; // Keeping your requested import
+import { createBrowserRouter } from "react-router";
 import Home from "@/pages/Home";
 import Login from "@/pages/Login";
+import Register from "@/pages/Register";
 import PrivateRoutes from "@/pages/routes/PrivateRoutes";
 import Dashboard from "@/pages/Dashboard";
 import AcademicYear from "@/pages/settings/academic-year";
@@ -10,6 +11,13 @@ import { Subjects } from "@/pages/academics/Subjects";
 import Timetable from "@/pages/academics/Timetable";
 import Exams from "@/pages/lms/Exams";
 import Exam from "../lms/Exam";
+import Attendance from "@/pages/academics/Attendance";
+import Grades from "@/pages/academics/Grades";
+import Fees from "@/pages/finance/Fees";
+import Expenses from "@/pages/finance/Expenses";
+import Salary from "@/pages/finance/Salary";
+import Materials from "@/pages/lms/Materials";
+import Notifications from "@/pages/Notifications";
 
 export const router = createBrowserRouter([
   {
@@ -17,9 +25,9 @@ export const router = createBrowserRouter([
       // public routes
       { index: true, element: <Home /> },
       { path: "login", element: <Login /> },
-      // protected routes would go here
+      { path: "register", element: <Register /> },
       {
-        element: <PrivateRoutes />, // Assuming PrivateRoutes is imported
+        element: <PrivateRoutes />,
         children: [
           { path: "dashboard", element: <Dashboard /> },
           { path: "activities-log", element: <Dashboard /> },
@@ -64,26 +72,18 @@ export const router = createBrowserRouter([
               />
             ),
           },
-          {
-            path: "classes",
-            element: <Classes />,
-          },
-          {
-            path: "subjects",
-            element: <Subjects />,
-          },
-          {
-            path: "timetable",
-            element: <Timetable />,
-          },
-          {
-            path: "lms/exams",
-            element: <Exams />,
-          },
-          {
-            path: "lms/exams/:id",
-            element: <Exam />,
-          },
+          { path: "classes", element: <Classes /> },
+          { path: "subjects", element: <Subjects /> },
+          { path: "timetable", element: <Timetable /> },
+          { path: "attendance", element: <Attendance /> },
+          { path: "grades", element: <Grades /> },
+          { path: "finance/fees", element: <Fees /> },
+          { path: "finance/expenses", element: <Expenses /> },
+          { path: "finance/salary", element: <Salary /> },
+          { path: "lms/exams", element: <Exams /> },
+          { path: "lms/exams/:id", element: <Exam /> },
+          { path: "lms/materials", element: <Materials /> },
+          { path: "notifications", element: <Notifications /> },
         ],
       },
     ],

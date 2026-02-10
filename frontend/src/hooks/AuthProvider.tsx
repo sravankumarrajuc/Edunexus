@@ -10,7 +10,7 @@ const AuthContext = createContext<{
   year: academicYear | null;
 }>({
   user: null,
-  setUser: () => {},
+  setUser: () => { },
   loading: true,
   year: null,
 });
@@ -23,24 +23,62 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const checkAuth = async () => {
       try {
+        // Check if user data exists in localStorage first (faster initial load)
+        const storedUser = localStorage.getItem("user");
+        if (storedUser) {
+          try {
+            setUser(JSON.parse(storedUser));
+          } catch (e) {
+            localStorage.removeItem("user");
+          }
+        }
+
+        // Check if token exists before making request
+        const token = localStorage.getItem("token");
+        if (!token) {
+          setLoading(false);
+          return;
+        }
+
         setLoading(true);
         const { data } = await api.get("/users/profile");
         setUser(data.user);
-      } catch (error) {
-        console.log(error);
-        setLoading(false);
+        localStorage.setItem("user", JSON.stringify(data.user));
+      } catch (error: any) {
+        // Handle 401 gracefully - user is not authenticated
+        if (error.response?.status === 401) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("user");
+        }
         setUser(null);
+      } finally {
+        setLoading(false);
       }
     };
+
     const fetchYear = async () => {
       try {
+        // Check if token exists before making request
+        const token = localStorage.getItem("token");
+        if (!token) {
+          setLoading(false);
+          return;
+        }
+
         const { data } = await api.get("/academic-years/current");
         setYear(data);
-        setLoading(false);
-      } catch (error) {
-        console.log(error);
-        setLoading(false);
+      } catch (error: any) {
+        // Handle 401 gracefully
+        if (error.response?.status === 401) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("user");
+        }
         setYear(null);
+      } finally {
+        // Only set loading to false if checkAuth is not running
+        if (!localStorage.getItem("token")) {
+          setLoading(false);
+        }
       }
     };
 

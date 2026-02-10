@@ -1,4 +1,5 @@
 import { type Request, type Response } from "express";
+import mongoose from "mongoose";
 import AcademicYear from "../models/academicYear.ts";
 import { logActivity } from "../utils/activitieslog.ts";
 
@@ -19,12 +20,10 @@ export const createAcademicYear = async (
     }
     // If isCurrent is true, set all other academic years to false
     if (isCurrent) {
-      // the issue is here
       await AcademicYear.updateMany(
-        { _id: { $ne: null } },
+        {},
         { isCurrent: false }
       );
-      // we should no use return since we want the function to continue
     }
     const academicYear = await AcademicYear.create({
       name,
